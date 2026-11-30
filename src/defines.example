@@ -1,0 +1,9 @@
+#pragma once
+
+// Copy this file to defines.h and set the device's credentials.
+#define WIFI_SSID "your-wifi-ssid"
+#define WIFI_PASS "your-wifi-password"
+
+#define OTA_HOSTNAME "ESP32-OTA"
+// If changed, update upload_flags in platformio.ini [env:ota] to match.
+#define OTA_PASSWORD "12345678"

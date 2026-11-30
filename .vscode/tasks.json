@@ -1,0 +1,42 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "PlatformIO: OTA Upload",
+      "type": "process",
+      "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\platformio.exe",
+      "args": ["run", "--environment", "ota", "--target", "upload"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "PlatformIO: OTA Monitor",
+      "type": "process",
+      "command": "${env:USERPROFILE}\\.platformio\\penv\\Scripts\\platformio.exe",
+      "args": ["device", "monitor", "--environment", "ota"],
+      "options": {
+        "cwd": "${workspaceFolder}"
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "PlatformIO: Wait for ESP32 reboot",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": ["-NoProfile", "-Command", "Start-Sleep -Seconds 5"],
+      "problemMatcher": []
+    },
+    {
+      "label": "PlatformIO: OTA Upload and Monitor",
+      "dependsOn": [
+        "PlatformIO: OTA Upload",
+        "PlatformIO: Wait for ESP32 reboot",
+        "PlatformIO: OTA Monitor"
+      ],
+      "dependsOrder": "sequence",
+      "problemMatcher": []
+    }
+  ]
+}

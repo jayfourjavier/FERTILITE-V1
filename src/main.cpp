@@ -1,5 +1,12 @@
 #include <Arduino.h>
 #include <Adafruit_VL53L0X.h>
+#include <WiFi.h>
+#include <OTA.h>
+#include "defines.h"
+
+
+
+
 
 /*
 * TRUTH TABLE FOR DISTANCE SELECTION
@@ -11,7 +18,8 @@
 
 /*
 * NOTES FOR AI AGENT
-* Always use Serial.printf() for logging instead of Serial.print() or Serial.println()
+* Use WSerial.printf() for logs so they appear on USB serial and wireless serial.
+* My ESP32 has static IP 192.168.100.100
 
 */
 
@@ -48,22 +56,23 @@ int getDistanceSettingFromSelectorPins() {
 
 int setDistanceSetting(int newSetting) {
   if (newSetting < 1 || newSetting > 3) {
-    Serial.printf("Invalid distance setting: %d\n", newSetting);
+    WSerial.printf("Invalid distance setting: %d", newSetting);
     return currentDistanceSetting; // Return current setting if invalid
   }
   currentDistanceSetting = newSetting;
-  Serial.printf("Distance setting changed to: %d\n", currentDistanceSetting);
+  WSerial.printf("Distance setting changed to: %d", currentDistanceSetting);
   return currentDistanceSetting;
 }
+
 // OBJECTS
 Adafruit_VL53L0X tofSensor = Adafruit_VL53L0X();
 
 void setupTofSensor() {
   if (!tofSensor.begin(TOF_SENSOR_I2C_ADDRESS)) {
-    Serial.printf("Failed to initialize TOF sensor!\n");
+    WSerial.printf("Failed to initialize TOF sensor!");
     while (1);
   }
-  Serial.printf("TOF sensor initialized successfully.\n");
+  WSerial.printf("TOF sensor initialized successfully.");
 }
 
 float getLanceToSoilDistanceCm() {
@@ -94,35 +103,60 @@ void limitSwitch2ISR() {
 }
 
 void setup() {
-  Serial.begin(115200);
-  pinMode(SELECTOR_PIN_1, INPUT_PULLUP);
-  pinMode(SELECTOR_PIN_2, INPUT_PULLUP);
-  pinMode(LIMIT_SWITCH_PIN_1, INPUT_PULLUP);
-  pinMode(LIMIT_SWITCH_PIN_2, INPUT_PULLUP);
+  // Serial.begin(115200);
+  // pinMode(SELECTOR_PIN_1, INPUT_PULLUP);
+  // pinMode(SELECTOR_PIN_2, INPUT_PULLUP);
+  // pinMode(LIMIT_SWITCH_PIN_1, INPUT_PULLUP);
+  // pinMode(LIMIT_SWITCH_PIN_2, INPUT_PULLUP);
 
-  attachInterrupt(digitalPinToInterrupt(SELECTOR_PIN_1), selectorPin1ISR, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(SELECTOR_PIN_2), selectorPin2ISR, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(LIMIT_SWITCH_PIN_1), limitSwitch1ISR, CHANGE);
-  attachInterrupt(digitalPinToInterrupt(LIMIT_SWITCH_PIN_2), limitSwitch2ISR, CHANGE);
+  // attachInterrupt(digitalPinToInterrupt(SELECTOR_PIN_1), selectorPin1ISR, CHANGE);
+  // attachInterrupt(digitalPinToInterrupt(SELECTOR_PIN_2), selectorPin2ISR, CHANGE);
+  // attachInterrupt(digitalPinToInterrupt(LIMIT_SWITCH_PIN_1), limitSwitch1ISR, CHANGE);
+  // attachInterrupt(digitalPinToInterrupt(LIMIT_SWITCH_PIN_2), limitSwitch2ISR, CHANGE);
 
-  setupTofSensor();
-}
+  // setupTofSensor();
 
-void loop() {
-  if (isSelectorChangeDetected()) {
+    OTA::setupWiFi(WIFI_SSID, WIFI_PASS);
+    OTA::start("ESP32");
 
-  } 
-
-  if (isLimitSwitch1Pressed) {
-    Serial.printf("Limit Switch 1: %s\n", isLimitSwitch1Pressed ? "Pressed" : "Released");
-    isLimitSwitch1Pressed = false;
-  }
-  if (isLimitSwitch2Pressed) {
-    Serial.printf("Limit Switch 2: %s\n", isLimitSwitch2Pressed ? "Pressed" : "Released");
-    isLimitSwitch2Pressed = false;
-  }
-
-
+    WSerial.printf("[WIFI] MAC ADDRESS: %s", WiFi.macAddress().c_str());
+    WSerial.printf("[WIFI] IP ADDRESS: %s", WiFi.localIP().toString().c_str());
 
 }
+
+void loop()
+{
+    OTA::handle();
+
+    // SERIAL PRINT EVERY 1S (NON-BLOCKING)
+    static unsigned long previousMillis = 0;
+    const unsigned long interval = 1000;
+
+    if (millis() - previousMillis >= interval)
+    {
+        previousMillis = millis();
+
+        WSerial.printf("[SYSTEM] RUNNING | UPTIME: %lu s", millis() / 1000);
+    }
+
+    // OTHER OPERATIONS
+
+
+  // SERIAL PRINT EVERY 1S NON BLOCKING
+  
+
+  // if (isSelectorChangeDetected()) {
+
+  // } 
+
+  // if (isLimitSwitch1Pressed) {
+  //   WSerial.printf("Limit Switch 1: %s", isLimitSwitch1Pressed ? "Pressed" : "Released");
+  //   isLimitSwitch1Pressed = false;
+  // }
+  // if (isLimitSwitch2Pressed) {
+  //   WSerial.printf("Limit Switch 2: %s", isLimitSwitch2Pressed ? "Pressed" : "Released");
+  //   isLimitSwitch2Pressed = false;
+  // }
+}
+
 

@@ -14,7 +14,7 @@ Key features:
 - Two limit switches, one at each end of the slide travel, for end detection and over-travel protection.
 - 3D-printed parts in PLA+ with threaded inserts for durable assembly.
 
-> Status: the firmware in [src/main.cpp](src/main.cpp) currently only defines the pin and sensor address macros (ESP32 NodeMCU-32S, Arduino framework). The algorithm and wiring below are the planned design and should be updated as the code is written.
+> Status: the firmware in [src/main.cpp](src/main.cpp) connects to Wi-Fi and starts OTA updates. The fertilizer-dispensing logic is still a draft; the algorithm and wiring below describe the planned design.
 
 ## MATERIALS
 
